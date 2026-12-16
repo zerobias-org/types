@@ -71,7 +71,8 @@ describe('DateTime', function () {
     });
 
     it('should read back every moment on the calendar and the clock as it was given, leap days included', async function () {
-        for (const ts of ['2028-02-29T23:59:59.000Z', '2030-04-30T12:30:45.123Z', '2030-12-31T00:00:00.000Z']) {
+        for (const ts of ['2028-02-29T23:59:59.000Z', '2030-04-30T12:30:45.123Z', '2030-12-31T00:00:00.000Z',
+                          '0001-01-01T00:00:00.000Z']) {
             expect((await DateTime.parse(ts)).toString(), ts).to.be.eq(ts);
         }
         expect((await DateTime.parse('2030-04-30T12:30:45.123456Z')).toString()).to.be.eq('2030-04-30T12:30:45.123Z');
