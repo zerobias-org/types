@@ -3,7 +3,7 @@ import { InvalidInputError } from '../errors/index.js';
 import { CoreType } from '../CoreType.js';
 
 /**
- * Class representing a duration
+ * A point in time in ISO 8601 form, in UTC: YYYY-MM-DDThh:mm:ss, optionally with fractional seconds, and Z.
  */
 export class DateTime extends StringFormat<DateTime> {
   private static _coreType: ReturnType<typeof CoreType.get> | null = null;
@@ -22,19 +22,28 @@ export class DateTime extends StringFormat<DateTime> {
 
   private date: Date;
 
+  /**
+   * Now, the given `Date`, or the given ISO 8601 string in UTC. A string must name a moment that is on the calendar
+   * and the clock: it is refused, not moved, when JavaScript would roll any part of it over (2030-02-30 into March,
+   * 24:00 into the next day) or cannot read it at all (2030-02-32, 2030-13-01), so a value always reads back as it
+   * was given, apart from fractional seconds, which are kept to the millisecond.
+   * @throws InvalidInputError for a string that is not such a moment, or a `Date` that is not a valid date
+   */
   constructor(date?: string | Date) {
     super();
     if (date === undefined) {
       this.date = new Date();
     } else if (date instanceof Date) {
+      if (Number.isNaN(date.getTime())) {
+        throw new InvalidInputError('date-time', String(date), DateTime.examples());
+      }
       this.date = date;
     } else {
       if (!DateTime.pattern.test(date)) {
         throw new InvalidInputError('date-time', date, DateTime.examples());
       }
-      try {
-        this.date = new Date(date);
-      } catch (e) {
+      this.date = new Date(date);
+      if (Number.isNaN(this.date.getTime()) || this.date.toISOString().slice(0, 19) !== date.slice(0, 19)) {
         throw new InvalidInputError('date-time', date, DateTime.examples());
       }
     }
